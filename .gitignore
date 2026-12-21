@@ -1,0 +1,25 @@
+# Dépendances et constructions
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Secrets et réglages locaux : seuls les fichiers .env.example sont publiés
+.env
+.env.*
+!.env.example
+*.pem
+
+# Outils locaux
+.vercel/
+supabase/.branches/
+supabase/.temp/
+.claude/settings.local.json
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/

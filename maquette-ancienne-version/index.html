@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIVE SCHOOL 2026 — Accueil | Compétition des Talents Scolaires</title>
+  <meta name="description"
+    content="Votez pour les meilleurs élèves en Danse, Rap, Poésie & Slam, Chant, Humour et Arts sur FIVE SCHOOL." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="page-transition" data-page="home">
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Ambient Cursor Gold Glow & Fullscreen Confetti Canvas -->
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Live Vote Activity Feed -->
+  <div class="live-feed" id="liveFeed" aria-live="polite" hidden>
+    <span class="live-feed__pulse" aria-hidden="true"></span>
+    <span class="live-feed__text" id="liveFeedText"></span>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="FIVE SCHOOL Accueil">
+        <span class="brand__emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 3L21.5 11.5L30.5 12.2L23.6 18.1L25.7 27L18 22.2L10.3 27L12.4 18.1L5.5 12.2L14.5 11.5L18 3Z"
+              stroke="url(#goldGrad)" stroke-width="2" fill="url(#goldFill)" />
+            <path d="M12 31H24" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="goldGrad" x1="5" y1="3" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FCE38A" />
+                <stop offset="0.5" stop-color="#D4AF37" />
+                <stop offset="1" stop-color="#9A7214" />
+              </linearGradient>
+              <linearGradient id="goldFill" x1="18" y1="3" x2="18" y2="27" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F5D061" stop-opacity="0.35" />
+                <stop offset="1" stop-color="#D4AF37" stop-opacity="0.08" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">FIVE SCHOOL</span>
+          <span class="brand__sub">TALENTS SCOLAIRES • ÉDITION 2026</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav__link active">Accueil</a>
+        <a href="votes.html" class="nav__link">Catégories &amp; Votes</a>
+        <a href="classement.html" class="nav__link">Classement Live</a>
+        <a href="guide.html" class="nav__link">Comment voter</a>
+      </nav>
+
+      <div class="header__actions">
+        <button type="button" class="btn btn--ghost btn--sm" id="openVoterSpaceBtn"
+          aria-label="Ouvrir mon espace votant">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span>Espace Votant</span>
+          <span class="badge-count" id="voterSpaceBadge" hidden>0</span>
+        </button>
+        <a href="votes.html" class="btn btn--gold btn--sm hide-xs">Voter</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu mobile" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-nav" id="mobileNav" hidden>
+      <a href="index.html" class="mobile-nav__link active">Accueil</a>
+      <a href="votes.html" class="mobile-nav__link">Catégories &amp; Votes</a>
+      <a href="classement.html" class="mobile-nav__link">Classement Live</a>
+      <a href="guide.html" class="mobile-nav__link">Comment voter</a>
+      <button type="button" class="btn btn--gold btn--full" id="mobileVoterSpaceBtn">Mon Espace Votant</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="accueil">
+      <div class="hero__bg">
+        <img src="assets/hero-gala.jpg" alt="" class="hero__img" onerror="this.style.display='none'" />
+        <canvas class="hero__particles" id="goldParticles" aria-hidden="true"></canvas>
+        <div class="hero__overlay"></div>
+        <div class="hero__glow hero__glow--1"></div>
+        <div class="hero__glow hero__glow--2"></div>
+        <div class="hero__beam hero__beam--1" aria-hidden="true"></div>
+        <div class="hero__beam hero__beam--2" aria-hidden="true"></div>
+      </div>
+
+      <div class="container hero__content">
+        <div class="hero__left">
+
+          <h1 class="hero__title">
+            Faites Briller <br />
+            <span class="text-gold-gradient">Les Talents de Nos Écoles</span>
+          </h1>
+          <p class="hero__subtitle">
+            Soutenez les élèves les plus talentueux du Mali dans toutes les disciplines : <strong>Danse, Rap, Poésie
+              &amp; Slam, Chant, Humour et Arts</strong>. Chaque voix compte en temps réel pour élire les grands
+            champions <strong>FIVE SCHOOL 2026</strong>.
+          </p>
+
+          <div class="hero__ctas">
+            <a href="votes.html" class="btn btn--gold btn--lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path
+                  d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+              Voter pour un élève
+            </a>
+            <a href="classement.html" class="btn btn--outline btn--lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 20V10M12 20V4M6 20v-6" />
+              </svg>
+              Voir le Classement Live
+            </a>
+          </div>
+
+          <div class="payment-strip">
+            <span class="payment-strip__label">Paiements acceptés :</span>
+            <div class="payment-pills">
+              <span class="pay-pill pay-pill--orange">Orange Money</span>
+              <span class="pay-pill pay-pill--moov">Moov Money</span>
+              <span class="pay-pill pay-pill--wave">Wave</span>
+              <span class="pay-pill pay-pill--mtn">Sama Money</span>
+              <span class="pay-pill pay-pill--card">Visa / Mastercard</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__right">
+          <div class="countdown-card">
+            <div class="countdown-card__header">
+              <span class="badge-gold">CLÔTURE DES VOTES</span>
+              <span class="countdown-card__date">14 Décembre 2026 • 23h59</span>
+            </div>
+            <div class="countdown-grid" id="countdownGrid">
+              <div class="countdown-box">
+                <span class="countdown-box__num" id="cdDays">18</span>
+                <span class="countdown-box__label">Jours</span>
+              </div>
+              <div class="countdown-box">
+                <span class="countdown-box__num" id="cdHours">12</span>
+                <span class="countdown-box__label">Heures</span>
+              </div>
+              <div class="countdown-box">
+                <span class="countdown-box__num" id="cdMins">42</span>
+                <span class="countdown-box__label">Minutes</span>
+              </div>
+              <div class="countdown-box">
+                <span class="countdown-box__num" id="cdSecs">00</span>
+                <span class="countdown-box__label">Secondes</span>
+              </div>
+            </div>
+            <div class="countdown-card__footer">
+              <div class="mini-stat">
+                <span class="mini-stat__val" id="heroTotalVotes">116 510</span>
+                <span class="mini-stat__lbl">Votes comptabilisés</span>
+              </div>
+              <div class="mini-stat__divider"></div>
+              <div class="mini-stat">
+                <span class="mini-stat__val">200 FCFA</span>
+                <span class="mini-stat__lbl">Tarif / Voix</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="container">
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span class="stat-item__num" id="statTotalVotes">116 510</span>
+            <span class="stat-item__label">Votes validés en direct</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-item__num" data-count-to="7">7</span>
+            <span class="stat-item__label">Disciplines &amp; catégories</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-item__num" data-count-to="84">84</span>
+            <span class="stat-item__label">Élèves candidats en lice</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-item__num" data-count-to="100" data-suffix="%">100%</span>
+            <span class="stat-item__label">Transparent &amp; sécurisé</span>
+          </div>
+        </div>
+
+        <a href="#presentation" class="scroll-cue" id="scrollCue" aria-label="Défiler vers la présentation">
+          <span class="scroll-cue__mouse"><span class="scroll-cue__wheel"></span></span>
+          <span class="scroll-cue__label">Découvrir FIVE SCHOOL</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Scroll-Linked Luxury Marquee Ribbon -->
+    <div class="scroll-marquee" aria-hidden="true">
+      <div class="scroll-marquee__track" id="scrollMarqueeTrack">
+        <span>FIVE SCHOOL 2026</span><span class="star">★</span>
+        <span>DANSE • RAP • POÉSIE • CHANT</span><span class="star">★</span>
+        <span>COMPÉTITION INTER-ÉCOLES BAMAKO</span><span class="star">★</span>
+        <span>SOUTENEZ VOS ÉLÈVES</span><span class="star">★</span>
+        <span>FIVE SCHOOL 2026</span><span class="star">★</span>
+        <span>DANSE • RAP • POÉSIE • CHANT</span><span class="star">★</span>
+        <span>COMPÉTITION INTER-ÉCOLES BAMAKO</span><span class="star">★</span>
+        <span>SOUTENEZ VOS ÉLÈVES</span><span class="star">★</span>
+      </div>
+    </div>
+
+    <!-- 1. Présentation de la plateforme -->
+    <section class="section" id="presentation">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">À PROPOS DE LA PLATEFORME</span>
+            <h2 class="section-title">Qu'est-ce que <span class="text-gold-gradient">FIVE SCHOOL ?</span></h2>
+            <p class="section-desc">
+              <strong>FIVE SCHOOL</strong> est la grande plateforme digitale de compétition culturelle et artistique
+              dédiée aux élèves et lycéens du Mali. Elle réunit les meilleurs jeunes talents autour de 7 disciplines
+              majeures dans un cadre transparent, festif et 100 % connecté.
+            </p>
+          </div>
+          <div class="controls-bar">
+            <a href="votes.html" class="btn btn--gold btn--sm">Voir les candidats &rarr;</a>
+            <a href="classement.html" class="btn btn--outline btn--sm">Classement Live</a>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card reveal reveal--flip">
+            <div class="about-card__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path
+                  d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </div>
+            <h3>7 Disciplines d'Expression</h3>
+            <p>Danse, Rap, Poésie &amp; Slam, Chant, Humour &amp; Théâtre, Miss &amp; Mister École, et Dessin &amp;
+              Arts Visuels pour révéler chaque talent.</p>
+          </article>
+
+          <article class="about-card reveal reveal--flip">
+            <div class="about-card__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <h3>Compétition Inter-Écoles</h3>
+            <p>Les lycées et collèges de Bamako et des régions s'affrontent dans un esprit de fair-play, de créativité
+              et de fierté scolaire.</p>
+          </article>
+
+          <article class="about-card reveal reveal--flip">
+            <div class="about-card__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3>Votes Fiables en Temps Réel</h3>
+            <p>Chaque voix est comptabilisée instantanément et visible sur la timeline live, avec un reçu officiel
+              dans votre Espace Votant.</p>
+          </article>
+
+          <article class="about-card reveal reveal--flip">
+            <div class="about-card__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+            </div>
+            <h3>Trophées &amp; Récompenses</h3>
+            <p>Les lauréats de chaque catégorie remportent des trophées officiels FIVE SCHOOL, bourses d'études et
+              accompagnement artistique.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Comment Voter -->
+    <section class="section section--alt" id="comment-voter">
+      <div class="container">
+        <div class="section-head section-head--center">
+          <span class="section-kicker">GUIDE RAPIDE</span>
+          <h2 class="section-title">Comment <span class="text-gold-gradient">Voter ?</span></h2>
+          <p class="section-desc">Soutenez vos camarades et candidats préférés en 3 étapes simples et
+            sécurisées.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-card__num">01</span>
+            <div class="step-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </div>
+            <h3 class="step-card__title">Choisissez un élève</h3>
+            <p class="step-card__text">Rendez-vous sur <a href="votes.html"
+                style="color:var(--gold-1);text-decoration:underline">Catégories &amp; Votes</a>, sélectionnez
+              une discipline (Danseur, Rappeur, Poésie...) et cliquez sur <strong>Voter</strong>.</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-card__num">02</span>
+            <div class="step-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path
+                  d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </div>
+            <h3 class="step-card__title">Sélectionnez vos voix</h3>
+            <p class="step-card__text">Choisissez 1 voix (<strong>200 FCFA</strong>) ou un pack boost (5, 25, 50
+              ou 250 voix) pour propulser votre candidat en tête du classement.</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-card__num">03</span>
+            <div class="step-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="step-card__title">Validez le paiement</h3>
+            <p class="step-card__text">Réglez par <strong>Orange Money, Moov Money, Wave, Sama Money ou
+                Visa</strong>. Les voix s'ajoutent immédiatement en direct.</p>
+          </article>
+        </div>
+
+        <div class="trust-banner">
+          <div class="trust-banner__item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <div>
+              <strong>Paiement 100 % sécurisé</strong>
+              <span>Orange Money, Moov, Wave, Sama Money &amp; Visa</span>
+            </div>
+          </div>
+          <div class="trust-banner__item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <div>
+              <strong>Suivi instantané</strong>
+              <span>Classement live &amp; reçu dans l'Espace Votant</span>
+            </div>
+          </div>
+          <div class="trust-banner__item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <div>
+              <strong>Assistance dédiée 7j/7</strong>
+              <span>Support WhatsApp : +223 70 00 00 00</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:2rem">
+          <a href="votes.html" class="btn btn--gold btn--lg">Commencer à voter maintenant &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Présentation des Sponsors & Partenaires -->
+    <section class="section" id="sponsors">
+      <div class="container">
+        <div class="section-head section-head--center">
+          <span class="section-kicker">ILS SOUTIENNENT LA JEUNESSE</span>
+          <h2 class="section-title">Nos Sponsors &amp; <span class="text-gold-gradient">Partenaires</span></h2>
+          <p class="section-desc">FIVE SCHOOL 2026 est rendu possible grâce à l'engagement de nos sponsors
+            officiels, partenaires médias et solutions de paiement.</p>
+        </div>
+
+        <div class="sponsors-tier-label">SPONSORS OFFICIELS</div>
+        <div class="sponsors-grid sponsors-grid--major">
+          <article class="sponsor-card sponsor-card--gold reveal reveal--zoom">
+            <div class="sponsor-card__logo sponsor-logo--orange">OM</div>
+            <div class="sponsor-card__info">
+              <span class="sponsor-card__tier">Sponsor Officiel Or</span>
+              <h3>Orange Mali</h3>
+              <p>Partenaire télécom &amp; solution Mobile Money officielle de la compétition inter-écoles.</p>
+            </div>
+          </article>
+
+          <article class="sponsor-card sponsor-card--gold reveal reveal--zoom">
+            <div class="sponsor-card__logo sponsor-logo--moov">MA</div>
+            <div class="sponsor-card__info">
+              <span class="sponsor-card__tier">Sponsor Officiel Or</span>
+              <h3>Moov Africa Malitel</h3>
+              <p>Soutien à la connectivité jeunesse et aux votes en direct sur l'ensemble du territoire.</p>
+            </div>
+          </article>
+
+          <article class="sponsor-card sponsor-card--gold reveal reveal--zoom">
+            <div class="sponsor-card__logo sponsor-logo--edu">FS</div>
+            <div class="sponsor-card__info">
+              <span class="sponsor-card__tier">Partenaire Institutionnel</span>
+              <h3>Collectif des Lycées de Bamako</h3>
+              <p>Coordination des établissements scolaires, sélection des candidats et encadrement éducatif.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="sponsors-tier-label" style="margin-top:2.4rem">PARTENAIRES PAIEMENT, MÉDIAS &amp; CULTURE</div>
+        <div class="sponsors-grid sponsors-grid--partners">
+          <div class="partner-pill reveal reveal--zoom">
+            <span class="partner-pill__dot pm-dot--wave"></span>
+            <div><strong>Wave Mali</strong><span>Paiement Mobile</span></div>
+          </div>
+          <div class="partner-pill reveal reveal--zoom">
+            <span class="partner-pill__dot pm-dot--mtn"></span>
+            <div><strong>Sama Money</strong><span>Paiement Mobile</span></div>
+          </div>
+          <div class="partner-pill reveal reveal--zoom">
+            <span class="partner-pill__dot pm-dot--card"></span>
+            <div><strong>ORTM / TV Jeunesse</strong><span>Diffuseur Officiel</span></div>
+          </div>
+          <div class="partner-pill reveal reveal--zoom">
+            <span class="partner-pill__dot pm-dot--orange"></span>
+            <div><strong>Bamako Urban FM</strong><span>Radio Partenaire</span></div>
+          </div>
+          <div class="partner-pill reveal reveal--zoom">
+            <span class="partner-pill__dot pm-dot--moov"></span>
+            <div><strong>ACI 2000 Events</strong><span>Production Scénique</span></div>
+          </div>
+        </div>
+
+        <div class="sponsor-cta reveal reveal--zoom">
+          <div>
+            <h3>Vous souhaitez associer votre marque à FIVE SCHOOL 2026 ?</h3>
+            <p>Touchez des milliers d'élèves, parents et jeunes talents à travers tout le Mali.</p>
+          </div>
+          <a href="guide.html" class="btn btn--outline">Devenir Sponsor &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <a href="index.html" class="brand">
+          <span class="brand__emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path d="M18 3L21.5 11.5L30.5 12.2L23.6 18.1L25.7 27L18 22.2L10.3 27L12.4 18.1L5.5 12.2L14.5 11.5L18 3Z"
+                stroke="#D4AF37" stroke-width="2" fill="rgba(212,175,55,0.2)" />
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">FIVE SCHOOL</span>
+            <span class="brand__sub">COMPÉTITION DES TALENTS SCOLAIRES</span>
+          </span>
+        </a>
+        <p class="footer__desc">
+          Plateforme officielle de compétition et de vote en ligne dédiée aux talents scolaires (Danse, Rap, Poésie,
+          Chant, Humour &amp; Arts) sur FIVE SCHOOL.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="footer__heading">Navigation</h4>
+        <ul class="footer__links">
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="votes.html">Catégories &amp; Votes</a></li>
+          <li><a href="classement.html">Classement Live</a></li>
+          <li><a href="guide.html">Comment voter</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer__heading">Informations</h4>
+        <ul class="footer__links">
+          <li><a href="guide.html#faq">FAQ &amp; Assistance</a></li>
+          <li><a href="#" id="footerVoterSpace">Mon Espace Votant</a></li>
+          <li><a href="guide.html">Règlement des votes</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer__heading">Contact &amp; Support</h4>
+        <ul class="footer__links">
+          <li>Bamako, ACI 2000 — Mali</li>
+          <li>support@fiveschool-vote.ml</li>
+          <li>+223 70 00 00 00</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer__bottom">
+      <p>&copy; 2026 FIVE SCHOOL — Plateforme officielle de vote en ligne. Tous droits réservés.</p>
+      <span class="demo-tag"></span>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: VOTE MODAL -->
+  <div class="modal-backdrop" id="voteModal" hidden role="dialog" aria-modal="true" aria-labelledby="voteModalTitle">
+    <div class="modal">
+      <button type="button" class="modal__close" data-close-modal="voteModal" aria-label="Fermer">&times;</button>
+
+      <div id="voteStepForm">
+        <div class="modal__nominee" id="modalNomineeHeader"></div>
+
+        <div class="modal__section">
+          <label class="modal__label">1. Choisissez votre pack de soutien <span class="muted">(200 FCFA /
+              voix)</span></label>
+          <div class="packs-grid" id="packsGrid">
+            <button type="button" class="pack-btn" data-votes="1">
+              <span class="pack-btn__votes">1 Voix</span>
+              <span class="pack-btn__price">200 FCFA</span>
+            </button>
+            <button type="button" class="pack-btn" data-votes="5">
+              <span class="pack-btn__votes">5 Voix</span>
+              <span class="pack-btn__price">1 000 FCFA</span>
+            </button>
+            <button type="button" class="pack-btn active" data-votes="25">
+              <span class="pack-btn__tag">Populaire</span>
+              <span class="pack-btn__votes">25 Voix</span>
+              <span class="pack-btn__price">5 000 FCFA</span>
+            </button>
+            <button type="button" class="pack-btn" data-votes="50">
+              <span class="pack-btn__votes">50 Voix</span>
+              <span class="pack-btn__price">10 000 FCFA</span>
+            </button>
+            <button type="button" class="pack-btn" data-votes="250">
+              <span class="pack-btn__tag">VIP Boost</span>
+              <span class="pack-btn__votes">250 Voix</span>
+              <span class="pack-btn__price">50 000 FCFA</span>
+            </button>
+          </div>
+
+          <div class="custom-qty">
+            <span>Nombre personnalisé :</span>
+            <div class="stepper">
+              <button type="button" id="qtyMinus" aria-label="Diminuer">−</button>
+              <input type="number" id="customVotesInput" min="1" max="5000" value="25" aria-label="Nombre de voix" />
+              <button type="button" id="qtyPlus" aria-label="Augmenter">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal__section">
+          <label class="modal__label">2. Moyen de paiement</label>
+          <div class="payment-methods" id="votePaymentMethods">
+            <button type="button" class="pm-card active" data-method="Orange Money"><span
+                class="pm-dot pm-dot--orange"></span> Orange Money</button>
+            <button type="button" class="pm-card" data-method="Moov Money"><span class="pm-dot pm-dot--moov"></span>
+              Moov Money</button>
+            <button type="button" class="pm-card" data-method="Wave"><span class="pm-dot pm-dot--wave"></span>
+              Wave</button>
+            <button type="button" class="pm-card" data-method="Sama Money"><span class="pm-dot pm-dot--mtn"></span> Sama
+              Money</button>
+            <button type="button" class="pm-card" data-method="Carte Visa / Mastercard"><span
+                class="pm-dot pm-dot--card"></span> Visa / MC</button>
+          </div>
+        </div>
+
+        <form id="voteForm" class="modal__section">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="voterPhone" class="modal__label">Numéro de téléphone</label>
+              <div class="phone-input">
+                <span class="phone-input__prefix">+223</span>
+                <input type="tel" id="voterPhone" required placeholder="70 00 00 00" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="voterName" class="modal__label">Votre nom <span class="muted">(optionnel)</span></label>
+              <input type="text" id="voterName" class="text-input" placeholder="Ex: Modibo Traoré" />
+            </div>
+          </div>
+
+          <div class="checkout-summary">
+            <div>
+              <span class="checkout-summary__label">Total à régler</span>
+              <span class="checkout-summary__meta" id="voteSummaryMeta">25 voix • Orange Money</span>
+            </div>
+            <strong class="checkout-summary__total" id="voteSummaryTotal">5 000 FCFA</strong>
+          </div>
+
+          <button type="submit" class="btn btn--gold btn--full btn--lg" id="confirmVoteBtn">
+            Confirmer et Payer 5 000 FCFA
+          </button>
+        </form>
+      </div>
+
+      <div id="voteStepSuccess" class="modal-success" hidden>
+        <div class="success-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="m20 6-11 11-5-5" />
+          </svg>
+        </div>
+        <h3>Vote validé avec succès !</h3>
+        <p id="voteSuccessMsg">Vos voix ont été créditées instantanément dans le classement officiel.</p>
+        <div class="receipt-box" id="voteReceiptBox"></div>
+        <div class="modal-success__actions">
+          <a href="classement.html" class="btn btn--gold">Voir le classement</a>
+          <button type="button" class="btn btn--outline" id="viewReceiptInSpaceBtn">Mon Espace Votant</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ESPACE VOTANT -->
+  <div class="modal-backdrop" id="voterSpaceModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="voterSpaceTitle">
+    <div class="modal modal--wide">
+      <button type="button" class="modal__close" data-close-modal="voterSpaceModal" aria-label="Fermer">&times;</button>
+      <span class="section-kicker">MON COMPTE</span>
+      <h3 class="modal__title" id="voterSpaceTitle">Espace Votant</h3>
+      <p class="modal__subtitle">Retrouvez l'historique complet de vos votes validés (<span id="myVotesCount">0</span>).
+      </p>
+      <div id="spaceVotesPanel" class="space-panel"></div>
+    </div>
+  </div>
+
+  <!-- Circular Scroll-Progress Back to Top Button -->
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Retour en haut">
+    <svg class="back-to-top__ring" viewBox="0 0 48 48">
+      <circle class="back-to-top__bg" cx="24" cy="24" r="21" />
+      <circle class="back-to-top__progress" id="backToTopCircle" cx="24" cy="24" r="21" />
+    </svg>
+    <svg class="back-to-top__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2.4">
+      <path d="m18 15-6-6-6 6" />
+    </svg>
+  </button>
+
+  <!-- Mobile-First Bottom Tab Bar -->
+  <nav class="mobile-tabbar" aria-label="Navigation mobile">
+    <a href="index.html" class="tabbar-item active">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Accueil</span>
+    </a>
+    <a href="votes.html" class="tabbar-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span>Voter</span>
+    </a>
+    <a href="classement.html" class="tabbar-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Classement</span>
+    </a>
+    <a href="guide.html" class="tabbar-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Guide</span>
+    </a>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

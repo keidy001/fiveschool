@@ -1,0 +1,33 @@
+{
+  "name": "site-vote",
+  "private": true,
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "site": "npm --prefix web run dev",
+    "site:verifier": "npm --prefix web run typecheck && npm --prefix web run build",
+    "fonctions": "supabase functions serve",
+    "admin:creer": "node scripts/creer-admin.mjs",
+    "test": "npm run test:db && npm run site:verifier",
+    "pdf": "node scripts/export-pdf.mjs",
+    "test:db": "supabase test db",
+    "test:parcours": "node supabase/tests/e2e/parcours.mjs",
+    "votes:simuler": "node scripts/simuler-votes.mjs",
+    "test:orange": "node supabase/tests/e2e/parcours-orange.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "pdf-lib": "^1.17.1",
+    "puppeteer-core": "^25.19.0",
+    "sharp": "^0.35.5",
+    "supabase": "^3.4.0"
+  }
+}

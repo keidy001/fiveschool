@@ -1,0 +1,6 @@
+# Fins de ligne uniformes dans le dépôt, quel que soit l'ordinateur
+* text=auto eol=lf
+*.pdf binary
+*.jpg binary
+*.webp binary
+*.png binary
