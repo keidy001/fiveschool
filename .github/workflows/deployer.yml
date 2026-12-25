@@ -1,0 +1,126 @@
+# Met en ligne sur le VPS à chaque envoi sur main, après les vérifications :
+#   1. base : envoie les fichiers, applique les migrations, met à jour les
+#      fonctions et les services Supabase (sauvegarde de la base avant) ;
+#   2. site : construit l'image du site ici, la charge sur le VPS, la démarre.
+# Les secrets du serveur (clés Supabase, Orange, SMTP) restent dans le .env du VPS :
+# GitHub ne détient que la clé SSH qui permet d'y entrer.
+name: Déployer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deployer-production
+  cancel-in-progress: false # ne jamais couper une mise en ligne en cours
+
+env:
+  VPS: deploy@${{ secrets.VPS_HOST }}
+
+jobs:
+  verifier:
+    uses: ./.github/workflows/verifier.yml
+
+  base:
+    name: Base et fonctions
+    needs: verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    outputs:
+      publishable_key: ${{ steps.maj.outputs.publishable_key }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Clé SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Envoyer les fichiers du serveur
+        run: |
+          rsync -az --delete --relative \
+            deploy/vps supabase/migrations supabase/functions supabase/templates supabase/seeds/mise-en-service.sql \
+            "$VPS:/opt/fiveschool/app/"
+
+      - name: Mettre à jour la base, les fonctions et les services
+        id: maj
+        env:
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          API_DOMAIN: ${{ vars.API_DOMAIN }}
+          ACME_EMAIL: ${{ vars.ACME_EMAIL }}
+        run: |
+          set -o pipefail
+          # shellcheck disable=SC2029 # les valeurs sont volontairement développées ici, puis envoyées au VPS
+          ssh "$VPS" "SITE_DOMAIN='$SITE_DOMAIN' API_DOMAIN='$API_DOMAIN' ACME_EMAIL='$ACME_EMAIL' sh /opt/fiveschool/app/deploy/vps/mettre-a-jour.sh base" | tee sortie.txt
+          key=$(grep '^PUBLISHABLE_KEY=' sortie.txt | cut -d= -f2-)
+          [ -n "$key" ] || { echo "Clé publique introuvable dans la sortie"; exit 1; }
+          echo "publishable_key=$key" >> "$GITHUB_OUTPUT"
+
+  site:
+    name: Site
+    needs: base
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://${{ vars.SITE_DOMAIN }}
+    env:
+      SITE: https://${{ vars.SITE_DOMAIN }}
+      API: https://${{ vars.API_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Clé SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      # La construction lit la base en ligne : elle doit être à jour (étape « base »).
+      - name: Construire l'image du site
+        env:
+          PUBLISHABLE_KEY: ${{ needs.base.outputs.publishable_key }}
+        run: |
+          TAG=${GITHUB_SHA::12}
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          docker build web -t "fiveschool-web:$TAG" \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="$API" \
+            --build-arg NEXT_PUBLIC_SUPABASE_KEY="$PUBLISHABLE_KEY" \
+            --build-arg NEXT_PUBLIC_SITE_URL="$SITE" \
+            --build-arg NEXT_PUBLIC_EDITION=five-school-2026
+
+      - name: Envoyer l'image sur le VPS
+        run: |
+          set -o pipefail
+          docker save "fiveschool-web:$TAG" | gzip | ssh "$VPS" 'gunzip | docker load'
+
+      - name: Démarrer le site
+        run: |
+          # shellcheck disable=SC2029
+          ssh "$VPS" "sh /opt/fiveschool/app/deploy/vps/mettre-a-jour.sh site $TAG"
+
+      - name: Contrôler le site en ligne
+        run: |
+          for page in / /candidats /classement /admin; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 6 --retry-all-errors "$SITE$page")
+            echo "$page → $code"
+            [ "$code" = 200 ] || exit 1
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' \
+            "$API/functions/v1/payment-options")
+          echo "fonction payment-options → $code"
+          [ "$code" = 200 ] || exit 1

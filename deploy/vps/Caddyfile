@@ -1,0 +1,29 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Le site
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+	header -server
+}
+
+# L'API Supabase : seules les routes utilisées par le site passent.
+# Studio n'est pas publié : on l'ouvre par un tunnel SSH vers 127.0.0.1:8000.
+{$API_DOMAIN} {
+	@api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/*
+	handle @api {
+		reverse_proxy api-gw:8000
+	}
+	handle {
+		respond 404
+	}
+	header -server
+}
+
+# Modèles d'e-mails lus par le service Auth, sur le réseau interne uniquement.
+:8081 {
+	root * /srv/emails
+	file_server
+}

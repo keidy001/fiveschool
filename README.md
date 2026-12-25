@@ -4,12 +4,12 @@ Site de vote payant pour les talents scolaires du Mali, avec classement en direc
 
 | Partie | Technologie | Dossier |
 |---|---|---|
-| Site public et administration | Next.js, React, TypeScript, prévu pour Vercel | `web/` |
+| Site public et administration | Next.js, React, TypeScript, sur un VPS avec Docker | `web/` |
 | Base, comptes, direct, photos | Supabase (PostgreSQL) | `supabase/migrations/` |
 | Paiement et règles serveur | Fonctions Supabase (Deno) | `supabase/functions/` |
 | Maquette d'origine | HTML, CSS, JavaScript | `maquette/` |
 
-- [Mettre en ligne](docs/mise-en-ligne.md)
+- [Mettre en ligne](docs/mise-en-ligne.md) : VPS, Supabase auto-hébergé, déploiement par GitHub Actions
 - [Paiement, direct et sécurité](docs/backend.md)
 - [Modèle de données](docs/modele-donnees.md)
 

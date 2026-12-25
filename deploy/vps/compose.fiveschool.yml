@@ -1,0 +1,72 @@
+# Ajouts FIVE SCHOOL au Docker Compose officiel de Supabase auto-hébergé.
+# Chargé par COMPOSE_FILE dans /opt/fiveschool/supabase/.env ; les chemins
+# relatifs partent de /opt/fiveschool/supabase.
+services:
+  # Rien n'est ouvert sur Internet sauf Caddy (80/443).
+  # La passerelle reste joignable depuis le VPS seul, pour Studio par tunnel SSH.
+  api-gw:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  supavisor:
+    ports: !reset []
+
+  auth:
+    environment:
+      GOTRUE_PASSWORD_MIN_LENGTH: "12"
+      GOTRUE_MAILER_TEMPLATES_INVITE: http://caddy:8081/invite.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8081/recovery.html
+      GOTRUE_MAILER_SUBJECTS_INVITE: "Votre accès à l'administration FIVE SCHOOL"
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "Nouveau mot de passe FIVE SCHOOL"
+
+  functions:
+    environment:
+      SITE_URL: ${SITE_URL}
+      ALLOWED_ORIGINS: ${SITE_URL}
+      RECONCILE_SECRET: ${RECONCILE_SECRET}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER}
+      PAYMENT_METHODS: ${PAYMENT_METHODS}
+      ORANGE_MODE: ${ORANGE_MODE:-}
+      ORANGE_CLIENT_ID: ${ORANGE_CLIENT_ID:-}
+      ORANGE_CLIENT_SECRET: ${ORANGE_CLIENT_SECRET:-}
+      ORANGE_MERCHANT_KEY: ${ORANGE_MERCHANT_KEY:-}
+      ORANGE_CURRENCY: ${ORANGE_CURRENCY:-}
+      ORANGE_NOTIF_URL: ${ORANGE_NOTIF_URL:-}
+      ORANGE_TEST_URL: ${ORANGE_TEST_URL:-}
+
+  web:
+    container_name: fiveschool-web
+    image: fiveschool-web:${WEB_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+
+  caddy:
+    container_name: fiveschool-caddy
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    depends_on:
+      api-gw:
+        condition: service_healthy
+    volumes:
+      - ../app/deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../app/supabase/templates:/srv/emails:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

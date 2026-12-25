@@ -16,6 +16,7 @@ const csp = [
 ].join('; ');
 
 const config: NextConfig = {
+  output: 'standalone',
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
   async headers() {

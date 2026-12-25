@@ -1,0 +1,60 @@
+# Vérifie chaque modification : tests de la base, types et construction du site.
+# Tout tourne sur une base Supabase locale, jetable : aucun secret n'est utilisé.
+name: Vérifier
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main] # main est vérifié par le workflow « Déployer »
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifier-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: Base et site
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+
+      - name: Installer les outils (CLI Supabase)
+        run: npm ci
+
+      - name: Démarrer une base Supabase locale
+        run: npx supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,postgres-meta
+
+      - name: Tests de la base (votes, paiements, rôles)
+        run: npx supabase test db
+
+      - name: Installer le site
+        run: npm ci --prefix web
+
+      - name: Vérifier les types
+        run: npm --prefix web run typecheck
+
+      - name: Construire le site contre la base locale
+        run: |
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
+          export NEXT_PUBLIC_SUPABASE_KEY="$PUBLISHABLE_KEY"
+          export NEXT_PUBLIC_EDITION=five-school-2026
+          export NEXT_PUBLIC_SITE_URL=http://localhost:3000
+          npm --prefix web run build
+
+      - name: Arrêter la base
+        if: always()
+        run: npx supabase stop --no-backup
